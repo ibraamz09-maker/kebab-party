@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>🥙 Kebab Party</title>
-  <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
@@ -18,85 +17,45 @@
       --muted: #b89070;
       --red: #e53e3e;
       --green: #48bb78;
+      --orange: #ed8936;
       --radius: 14px;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-    }
-
+    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
     .page { display: none; }
     .page.active { display: block; }
 
-    /* ── Header client ── */
+    /* ── Header ── */
     .client-header {
       background: linear-gradient(160deg, #cc3300 0%, #ff6b00 60%, #ff9500 100%);
-      padding: 28px 20px 22px;
-      text-align: center;
-      position: relative;
+      padding: 28px 20px 22px; text-align: center; position: relative;
       box-shadow: 0 4px 20px rgba(255,107,0,0.4);
     }
     .client-header .logo { font-size: 2.6rem; margin-bottom: 4px; }
-    .client-header h1 {
-      font-size: 1.9rem; font-weight: 900;
-      letter-spacing: -0.5px;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.4);
-    }
+    .client-header h1 { font-size: 1.9rem; font-weight: 900; letter-spacing: -0.5px; text-shadow: 0 2px 8px rgba(0,0,0,0.4); }
     .client-header p { opacity: 0.88; font-size: 0.95rem; margin-top: 3px; }
-
     .kitchen-btn {
       position: absolute; bottom: 10px; right: 14px;
       background: rgba(0,0,0,0.25); color: rgba(255,255,255,0.45);
-      border: 1px solid rgba(255,255,255,0.15);
-      padding: 4px 10px; border-radius: 6px;
-      font-size: 0.6rem; letter-spacing: 1.5px; text-transform: uppercase;
-      cursor: pointer; transition: opacity 0.2s;
+      border: 1px solid rgba(255,255,255,0.15); padding: 4px 10px;
+      border-radius: 6px; font-size: 0.6rem; letter-spacing: 1.5px;
+      text-transform: uppercase; cursor: pointer;
     }
-    .kitchen-btn:hover { opacity: 0.8; }
 
-    /* ── Container ── */
+    /* ── Container / Cards ── */
     .container { max-width: 560px; margin: 0 auto; padding: 20px 16px 40px; }
-
-    /* ── Cards ── */
-    .card {
-      background: var(--card); border-radius: var(--radius);
-      padding: 20px; margin-bottom: 14px;
-      border: 1px solid rgba(255,107,0,0.18);
-    }
-    .card-title {
-      font-size: 0.78rem; font-weight: 700;
-      text-transform: uppercase; letter-spacing: 1.5px;
-      color: var(--accent); margin-bottom: 14px;
-      display: flex; align-items: center; gap: 7px;
-    }
+    .card { background: var(--card); border-radius: var(--radius); padding: 20px; margin-bottom: 14px; border: 1px solid rgba(255,107,0,0.18); }
+    .card-title { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--accent); margin-bottom: 14px; }
     .required-star { color: #ff4444; }
 
-    /* ── Text input ── */
-    .text-input {
-      width: 100%; background: var(--surface);
-      border: 2px solid rgba(255,107,0,0.25);
-      border-radius: 10px; color: var(--text);
-      padding: 13px 16px; font-size: 1.05rem;
-      transition: border-color 0.2s;
-    }
+    /* ── Input ── */
+    .text-input { width: 100%; background: var(--surface); border: 2px solid rgba(255,107,0,0.25); border-radius: 10px; color: var(--text); padding: 13px 16px; font-size: 1.05rem; transition: border-color 0.2s; }
     .text-input:focus { outline: none; border-color: var(--accent); }
     .text-input::placeholder { color: var(--muted); }
-    textarea.text-input { resize: vertical; min-height: 80px; font-family: inherit; }
 
-    /* ── Dish cards ── */
+    /* ── Dish ── */
     .dish-grid { display: grid; gap: 10px; }
-    .dish-card {
-      background: var(--surface);
-      border: 2px solid rgba(255,107,0,0.2);
-      border-radius: 11px; padding: 15px 16px;
-      cursor: pointer; transition: border-color 0.2s, background 0.2s;
-      display: flex; align-items: center; gap: 13px; user-select: none;
-    }
+    .dish-card { background: var(--surface); border: 2px solid rgba(255,107,0,0.2); border-radius: 11px; padding: 15px 16px; cursor: pointer; transition: border-color 0.2s, background 0.2s; display: flex; align-items: center; gap: 13px; user-select: none; }
     .dish-card:hover { border-color: rgba(255,107,0,0.5); }
     .dish-card.selected { border-color: var(--accent); background: rgba(255,107,0,0.14); }
     .dish-icon { font-size: 1.8rem; flex-shrink: 0; }
@@ -105,198 +64,129 @@
 
     /* ── Frites ── */
     .frites-row { display: flex; gap: 10px; margin-top: 13px; }
-    .frites-opt {
-      flex: 1; padding: 11px;
-      border: 2px solid rgba(255,215,0,0.2);
-      border-radius: 9px; background: var(--surface); color: var(--muted);
-      cursor: pointer; text-align: center; font-size: 0.9rem;
-      transition: all 0.18s; user-select: none;
-    }
-    .frites-opt.selected {
-      border-color: var(--accent2); background: rgba(255,215,0,0.12);
-      color: var(--accent2); font-weight: 700;
-    }
+    .frites-opt { flex: 1; padding: 11px; border: 2px solid rgba(255,215,0,0.2); border-radius: 9px; background: var(--surface); color: var(--muted); cursor: pointer; text-align: center; font-size: 0.9rem; transition: all 0.18s; user-select: none; }
+    .frites-opt.selected { border-color: var(--accent2); background: rgba(255,215,0,0.12); color: var(--accent2); font-weight: 700; }
 
     /* ── Chips ── */
     .chip-grid { display: flex; flex-wrap: wrap; gap: 8px; }
-    .chip {
-      padding: 8px 15px;
-      border: 2px solid rgba(255,107,0,0.25);
-      border-radius: 22px; background: var(--surface); color: var(--text);
-      cursor: pointer; font-size: 0.88rem;
-      transition: all 0.18s; user-select: none;
-    }
+    .chip { padding: 8px 15px; border: 2px solid rgba(255,107,0,0.25); border-radius: 22px; background: var(--surface); color: var(--text); cursor: pointer; font-size: 0.88rem; transition: all 0.18s; user-select: none; }
     .chip:hover { border-color: rgba(255,107,0,0.55); }
     .chip.selected { border-color: var(--accent); background: rgba(255,107,0,0.22); font-weight: 600; }
-    .chip.rupture {
-      border-color: rgba(255,255,255,0.08);
-      background: rgba(255,255,255,0.04);
-      color: rgba(255,255,255,0.22);
-      cursor: not-allowed; text-decoration: line-through;
-    }
+    .chip.rupture { border-color: rgba(255,255,255,0.08); background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.22); cursor: not-allowed; text-decoration: line-through; }
 
     /* ── Submit ── */
-    .submit-btn {
-      width: 100%; padding: 17px;
-      background: linear-gradient(135deg, var(--accent), #cc3300);
-      color: white; border: none; border-radius: var(--radius);
-      font-size: 1.1rem; font-weight: 800; cursor: pointer;
-      box-shadow: 0 4px 20px rgba(255,107,0,0.45);
-      transition: transform 0.1s, box-shadow 0.1s; margin-top: 6px;
-    }
-    .submit-btn:active { transform: scale(0.97); box-shadow: 0 2px 10px rgba(255,107,0,0.3); }
+    .submit-btn { width: 100%; padding: 17px; background: linear-gradient(135deg, var(--accent), #cc3300); color: white; border: none; border-radius: var(--radius); font-size: 1.1rem; font-weight: 800; cursor: pointer; box-shadow: 0 4px 20px rgba(255,107,0,0.45); transition: transform 0.1s; margin-top: 6px; }
+    .submit-btn:active { transform: scale(0.97); }
 
-    /* ── Success ── */
-    .success-screen { display: none; text-align: center; padding: 50px 20px; }
-    .success-screen .big-emoji { font-size: 4.5rem; margin-bottom: 16px; }
-    .success-screen h2 { font-size: 1.6rem; color: var(--accent2); font-weight: 900; margin-bottom: 8px; }
-    .success-screen p { color: var(--muted); font-size: 1rem; }
-    .new-order-btn {
-      margin-top: 28px; padding: 13px 28px;
-      background: rgba(255,107,0,0.2); color: var(--accent);
-      border: 2px solid var(--accent); border-radius: 10px;
-      font-size: 1rem; font-weight: 700; cursor: pointer; transition: background 0.2s;
-    }
-    .new-order-btn:hover { background: rgba(255,107,0,0.35); }
+    /* ── Tracking screen ── */
+    .tracking-screen { display: none; text-align: center; padding: 40px 20px; }
+    .tracking-screen .order-recap { background: var(--card); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 28px; border: 1px solid rgba(255,107,0,0.2); text-align: left; }
+    .tracking-screen .recap-name { font-size: 1.2rem; font-weight: 800; margin-bottom: 4px; }
+    .tracking-screen .recap-detail { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+
+    .status-steps { display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+    .status-step { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.03); transition: all 0.3s; }
+    .status-step.active { border-color: var(--accent); background: rgba(255,107,0,0.12); }
+    .status-step.done { border-color: var(--green); background: rgba(72,187,120,0.08); }
+    .status-step .step-icon { font-size: 1.6rem; width: 36px; text-align: center; }
+    .status-step .step-text { text-align: left; }
+    .status-step .step-label { font-weight: 700; font-size: 0.95rem; }
+    .status-step .step-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .status-step.active .step-sub { color: var(--accent); }
+    .status-step.done .step-label { color: var(--green); }
+
+    .ready-banner { background: linear-gradient(135deg, var(--green), #2f855a); border-radius: var(--radius); padding: 20px; margin-bottom: 24px; animation: pulse 1.5s ease-in-out infinite; }
+    @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(72,187,120,0.4); } 50% { box-shadow: 0 0 0 12px rgba(72,187,120,0); } }
+    .ready-banner p { font-size: 1.1rem; font-weight: 800; }
+    .ready-banner .sub { font-size: 0.85rem; opacity: 0.85; margin-top: 4px; font-weight: 400; }
+
+    .new-order-btn { padding: 13px 28px; background: rgba(255,107,0,0.2); color: var(--accent); border: 2px solid var(--accent); border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; }
 
     /* ── Shake ── */
-    @keyframes shake {
-      0%,100% { transform: translateX(0); }
-      20% { transform: translateX(-8px); }
-      40% { transform: translateX(8px); }
-      60% { transform: translateX(-5px); }
-      80% { transform: translateX(5px); }
-    }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)} }
     .shake { animation: shake 0.38s ease; border-color: var(--red) !important; }
 
-    /* ══ KITCHEN PAGE ══ */
-    .kitchen-top {
-      background: linear-gradient(135deg, #0d0d1a, #1a1a35);
-      padding: 18px 20px 14px;
-      border-bottom: 2px solid rgba(255,107,0,0.35);
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; flex-wrap: wrap;
-    }
+    /* ══ KITCHEN ══ */
+    .kitchen-top { background: linear-gradient(135deg, #0d0d1a, #1a1a35); padding: 18px 20px 14px; border-bottom: 2px solid rgba(255,107,0,0.35); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .kitchen-top h1 { font-size: 1.3rem; font-weight: 900; }
-    .back-btn {
-      background: rgba(255,107,0,0.15); color: var(--accent);
-      border: 1px solid rgba(255,107,0,0.4);
-      padding: 8px 16px; border-radius: 8px;
-      cursor: pointer; font-size: 0.88rem; font-weight: 600;
-      transition: background 0.2s; white-space: nowrap;
-    }
-    .back-btn:hover { background: rgba(255,107,0,0.28); }
+    .back-btn { background: rgba(255,107,0,0.15); color: var(--accent); border: 1px solid rgba(255,107,0,0.4); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 0.88rem; font-weight: 600; white-space: nowrap; }
 
-    .summary-bar {
-      background: #0f0f1f; padding: 16px 20px;
-      border-bottom: 1px solid rgba(255,107,0,0.12);
-    }
-    .summary-label {
-      font-size: 0.72rem; font-weight: 700;
-      text-transform: uppercase; letter-spacing: 1.5px;
-      color: var(--muted); margin-bottom: 6px;
-    }
-    .summary-count {
-      font-size: 2.4rem; font-weight: 900;
-      color: var(--accent2); line-height: 1; margin-bottom: 10px;
-    }
+    .summary-bar { background: #0f0f1f; padding: 16px 20px; border-bottom: 1px solid rgba(255,107,0,0.12); }
+    .summary-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 6px; }
+    .summary-count { font-size: 2.4rem; font-weight: 900; color: var(--accent2); line-height: 1; margin-bottom: 10px; }
     .summary-count span { font-size: 1rem; color: var(--muted); font-weight: 400; margin-left: 4px; }
     .summary-pills { display: flex; flex-wrap: wrap; gap: 6px; }
-    .summary-pill {
-      background: rgba(255,107,0,0.12);
-      border: 1px solid rgba(255,107,0,0.25);
-      border-radius: 18px; padding: 3px 11px; font-size: 0.8rem;
-    }
+    .summary-pill { background: rgba(255,107,0,0.12); border: 1px solid rgba(255,107,0,0.25); border-radius: 18px; padding: 3px 11px; font-size: 0.8rem; }
 
-    .stock-section {
-      background: #111122; padding: 14px 20px;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-    }
-    .stock-label {
-      font-size: 0.72rem; font-weight: 700;
-      text-transform: uppercase; letter-spacing: 1.5px;
-      color: var(--muted); margin-bottom: 10px;
-    }
+    .stock-section { background: #111122; padding: 14px 20px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .stock-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 10px; }
     .stock-grid { display: flex; flex-wrap: wrap; gap: 8px; }
-    .stock-toggle {
-      display: flex; align-items: center; gap: 7px;
-      padding: 7px 13px; border-radius: 20px;
-      cursor: pointer; font-size: 0.85rem; font-weight: 600;
-      border: 1px solid; transition: all 0.18s; user-select: none;
-    }
+    .stock-toggle { display: flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 20px; cursor: pointer; font-size: 0.85rem; font-weight: 600; border: 1px solid; transition: all 0.18s; user-select: none; }
     .stock-toggle.dispo { border-color: var(--green); color: var(--green); background: rgba(72,187,120,0.08); }
-    .stock-toggle.dispo:hover { background: rgba(72,187,120,0.18); }
     .stock-toggle.rupture { border-color: rgba(255,255,255,0.12); color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.03); }
     .stock-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 
     .orders-section { max-width: 760px; margin: 0 auto; padding: 16px 16px 40px; }
-    .orders-title {
-      font-size: 0.72rem; font-weight: 700;
-      text-transform: uppercase; letter-spacing: 1.5px;
-      color: var(--muted); margin-bottom: 12px;
-    }
+    .orders-title { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 12px; }
 
+    /* Order card */
     .order-card {
-      background: var(--card); border-radius: var(--radius);
-      padding: 16px; margin-bottom: 11px;
-      border-left: 4px solid var(--accent);
-      display: flex; gap: 13px; align-items: flex-start;
-      animation: slideIn 0.25s ease;
+      background: var(--card); border-radius: var(--radius); padding: 16px; margin-bottom: 11px;
+      display: flex; gap: 13px; align-items: flex-start; animation: slideIn 0.25s ease;
+      border-left: 4px solid var(--muted);
+      transition: border-color 0.3s;
     }
-    @keyframes slideIn {
-      from { opacity: 0; transform: translateY(-8px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-    .order-num {
-      background: var(--accent); color: white;
-      width: 34px; height: 34px; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 0.85rem; flex-shrink: 0; margin-top: 2px;
-    }
+    .order-card.status-pending  { border-left-color: var(--muted); }
+    .order-card.status-preparing { border-left-color: var(--orange); }
+    .order-card.status-ready    { border-left-color: var(--green); }
+
+    @keyframes slideIn { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
+
+    .order-num { background: var(--accent); color: white; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.85rem; flex-shrink: 0; margin-top: 2px; }
     .order-body { flex: 1; min-width: 0; }
     .order-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
     .order-name { font-weight: 800; font-size: 1.05rem; }
     .order-time { font-size: 0.72rem; color: var(--muted); }
     .order-dish { color: var(--accent2); font-weight: 700; font-size: 0.95rem; margin-top: 5px; }
     .order-details { margin-top: 5px; font-size: 0.83rem; color: var(--muted); line-height: 1.7; }
-    .order-notes { margin-top: 6px; font-size: 0.83rem; color: #ffe066; font-style: italic; }
-    .done-btn {
-      flex-shrink: 0;
-      background: rgba(72,187,120,0.1); color: var(--green);
-      border: 1px solid rgba(72,187,120,0.4);
-      padding: 9px 15px; border-radius: 9px;
-      cursor: pointer; font-size: 0.82rem; font-weight: 700;
-      white-space: nowrap; transition: all 0.18s;
-    }
-    .done-btn:hover { background: var(--green); color: #000; border-color: var(--green); }
+
+    /* Status badge */
+    .status-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 700; margin-top: 8px; }
+    .badge-pending   { background: rgba(255,255,255,0.08); color: var(--muted); }
+    .badge-preparing { background: rgba(237,137,54,0.2); color: var(--orange); }
+    .badge-ready     { background: rgba(72,187,120,0.2); color: var(--green); }
+
+    /* Kitchen action buttons */
+    .order-actions { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+    .action-btn { padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 0.78rem; font-weight: 700; white-space: nowrap; border: 1px solid; transition: all 0.18s; text-align: center; }
+    .btn-prepare { background: rgba(237,137,54,0.12); color: var(--orange); border-color: rgba(237,137,54,0.4); }
+    .btn-prepare:hover { background: var(--orange); color: #000; }
+    .btn-ready { background: rgba(72,187,120,0.12); color: var(--green); border-color: rgba(72,187,120,0.4); }
+    .btn-ready:hover { background: var(--green); color: #000; }
+    .btn-delete { background: rgba(229,62,62,0.1); color: var(--red); border-color: rgba(229,62,62,0.35); }
+    .btn-delete:hover { background: var(--red); color: white; }
 
     .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
     .empty-state .e { font-size: 3rem; margin-bottom: 12px; }
 
-    /* ── Setup screen ── */
-    .setup-screen {
-      max-width: 560px; margin: 40px auto; padding: 30px 20px;
-      font-family: 'Segoe UI', sans-serif;
-    }
+    /* Setup */
+    .setup-screen { max-width: 560px; margin: 40px auto; padding: 30px 20px; }
     .setup-screen h2 { color: var(--accent); font-size: 1.3rem; margin-bottom: 16px; }
     .setup-screen ol { color: var(--text); padding-left: 20px; line-height: 2; }
-    .setup-screen code {
-      background: var(--surface); color: var(--accent2);
-      padding: 2px 7px; border-radius: 4px; font-size: 0.9rem;
-    }
+    .setup-screen code { background: var(--surface); color: var(--accent2); padding: 2px 7px; border-radius: 4px; font-size: 0.9rem; }
     .setup-screen a { color: var(--accent2); }
 
-    /* ── Responsive ── */
     @media (max-width: 480px) {
       .client-header h1 { font-size: 1.5rem; }
       .frites-row { flex-direction: column; }
       .kitchen-top h1 { font-size: 1.1rem; }
+      .order-actions { flex-direction: row; }
     }
   </style>
 </head>
 <body>
 
-<!-- ══════════════ PAGE CLIENT ══════════════ -->
+<!-- ══ PAGE CLIENT ══ -->
 <div id="clientPage" class="page active">
 
   <div class="client-header">
@@ -308,14 +198,46 @@
 
   <div class="container">
 
-    <div id="successScreen" class="success-screen">
-      <div class="big-emoji">🎉</div>
-      <h2>Commande envoyée !</h2>
-      <p>Ton kebab est en cours de préparation...</p>
-      <p style="margin-top:8px; font-size:0.85rem; color:var(--muted);">On t'appellera quand c'est prêt !</p>
+    <!-- Suivi de commande -->
+    <div id="trackingScreen" class="tracking-screen">
+      <div class="order-recap">
+        <div class="recap-name" id="trackingName"></div>
+        <div class="recap-detail" id="trackingDetail"></div>
+      </div>
+
+      <div id="readyBanner" class="ready-banner" style="display:none;">
+        <p>✅ Ton kebab est prêt !</p>
+        <div class="sub">Viens le chercher 🎉</div>
+      </div>
+
+      <div class="status-steps" id="statusSteps">
+        <div class="status-step" id="step-pending">
+          <div class="step-icon">⏳</div>
+          <div class="step-text">
+            <div class="step-label">En attente</div>
+            <div class="step-sub">Ta commande est reçue</div>
+          </div>
+        </div>
+        <div class="status-step" id="step-preparing">
+          <div class="step-icon">👨‍🍳</div>
+          <div class="step-text">
+            <div class="step-label">En cours de préparation</div>
+            <div class="step-sub">Le cuisinier s'en occupe</div>
+          </div>
+        </div>
+        <div class="status-step" id="step-ready">
+          <div class="step-icon">✅</div>
+          <div class="step-text">
+            <div class="step-label">Prêt !</div>
+            <div class="step-sub">Viens chercher ton kebab</div>
+          </div>
+        </div>
+      </div>
+
       <button class="new-order-btn" onclick="resetForm()">➕ Nouvelle commande</button>
     </div>
 
+    <!-- Formulaire -->
     <div id="orderForm">
 
       <!-- Prénom -->
@@ -324,7 +246,7 @@
         <input class="text-input" type="text" id="clientName" placeholder="Entre ton prénom..." maxlength="30" autocomplete="off">
       </div>
 
-      <!-- Plat -->
+      <!-- Plat (sandwich uniquement) -->
       <div class="card" id="dishCard">
         <div class="card-title">🥙 Choisis ton plat <span class="required-star">*</span></div>
         <div class="dish-grid">
@@ -333,13 +255,6 @@
             <div class="dish-info">
               <h3>Kebab Sandwich</h3>
               <p>Avec frites dedans ou à part</p>
-            </div>
-          </div>
-          <div class="dish-card" id="dc_assiette" onclick="selectDish('assiette')">
-            <div class="dish-icon">🍽️</div>
-            <div class="dish-info">
-              <h3>Kebab Assiette</h3>
-              <p>Avec frites incluses</p>
             </div>
           </div>
         </div>
@@ -354,17 +269,15 @@
 
       <!-- Garnitures -->
       <div class="card">
-        <div class="card-title">🥗 Garnitures <span style="font-size:0.7rem; text-transform:none; letter-spacing:0; color:var(--muted); font-weight:400;">— tout coché par défaut</span></div>
+        <div class="card-title">🥗 Garnitures</div>
         <div class="chip-grid" id="garnituresGrid">
           <div class="chip selected" data-garniture="Salade" onclick="toggleChip(this)">🥬 Salade</div>
-          <div class="chip selected" data-garniture="Tomates" onclick="toggleChip(this)">🍅 Tomates</div>
-          <div class="chip selected" data-garniture="Oignons" onclick="toggleChip(this)">🧅 Oignons</div>
         </div>
       </div>
 
       <!-- Sauces -->
       <div class="card">
-        <div class="card-title">🥫 Sauces <span style="font-size:0.7rem; text-transform:none; letter-spacing:0; color:var(--muted); font-weight:400;">— plusieurs possibles</span></div>
+        <div class="card-title">🥫 Sauces <span style="font-size:0.7rem;text-transform:none;letter-spacing:0;color:var(--muted);font-weight:400;">— plusieurs possibles</span></div>
         <div class="chip-grid" id="saucesGrid">
           <div class="chip" data-sauce="Algérienne" onclick="toggleChip(this)">Algérienne</div>
           <div class="chip" data-sauce="Samouraï" onclick="toggleChip(this)">Samouraï</div>
@@ -374,7 +287,7 @@
 
       <!-- Boissons -->
       <div class="card">
-        <div class="card-title">🥤 Boissons <span style="font-size:0.7rem; text-transform:none; letter-spacing:0; color:var(--muted); font-weight:400;">— plusieurs possibles</span></div>
+        <div class="card-title">🥤 Boissons <span style="font-size:0.7rem;text-transform:none;letter-spacing:0;color:var(--muted);font-weight:400;">— plusieurs possibles</span></div>
         <div class="chip-grid" id="boissonsGrid">
           <div class="chip" data-boisson="Schweppes Agrumes" onclick="toggleChip(this)">🍊 Schweppes Agrumes</div>
           <div class="chip" data-boisson="Coca Cola" onclick="toggleChip(this)">🥤 Coca Cola</div>
@@ -384,12 +297,6 @@
         </div>
       </div>
 
-      <!-- Remarques -->
-      <div class="card">
-        <div class="card-title">📝 Remarques</div>
-        <textarea class="text-input" id="clientNotes" placeholder="Ex : extra sauce, bien cuit, sans oignons..."></textarea>
-      </div>
-
       <button class="submit-btn" onclick="submitOrder()">🚀 Envoyer ma commande</button>
 
     </div>
@@ -397,12 +304,12 @@
 </div>
 
 
-<!-- ══════════════ PAGE CUISINE ══════════════ -->
+<!-- ══ PAGE CUISINE ══ -->
 <div id="kitchenPage" class="page">
 
   <div class="kitchen-top">
     <h1>🍳 Cuisine — Tableau de bord</h1>
-    <button class="back-btn" onclick="showClient()">← Retour commande</button>
+    <button class="back-btn" onclick="showClient()">← Retour</button>
   </div>
 
   <div class="summary-bar">
@@ -412,7 +319,7 @@
   </div>
 
   <div class="stock-section">
-    <div class="stock-label">🥫 Stock sauces — cliquer pour activer/désactiver</div>
+    <div class="stock-label">🥫 Stock sauces</div>
     <div class="stock-grid" id="stockGrid"></div>
   </div>
 
@@ -425,25 +332,13 @@
 
 
 <script>
-  /* ══════════════════════════════════════════════════════════════════
-     🔧 CONFIGURATION FIREBASE
-     ──────────────────────────────────────────────────────────────────
-     1. Va sur https://console.firebase.google.com
-     2. Créer un projet → Continue → Continue
-     3. Menu gauche : Build → Realtime Database → Créer une base de données
-        → Choisir une région → Mode test → Activer
-     4. Engrenage (⚙️) → Paramètres du projet → Tes applis → </>
-        → Enregistrer l'application (donne un nom, ex: "kebab")
-        → Copie les valeurs apiKey, authDomain, databaseURL, projectId ci-dessous
-     ══════════════════════════════════════════════════════════════════ */
+  /* ══ CONFIG FIREBASE ══ */
   const FB_CONFIG = {
     apiKey:      "AIzaSyCqLdYrMmBb4maEFY4-U9GbNEz7PafiKV8",
     authDomain:  "kebab-party.firebaseapp.com",
     databaseURL: "https://kebab-party-default-rtdb.europe-west1.firebasedatabase.app",
     projectId:   "kebab-party",
   };
-
-  /* ══════════════════════════════════════════════════════════════════ */
 
   const SAUCES        = ['Algérienne', 'Samouraï', 'Ketchup'];
   const DEFAULT_STOCK = Object.fromEntries(SAUCES.map(s => [s, true]));
@@ -453,13 +348,12 @@
   let selectedDish   = null;
   let selectedFrites = 'dedans';
   let ordersRef, stockRef;
+  let trackingListener = null;
+  let trackingFbId     = null;
 
   /* ── Init ── */
   function init() {
-    if (FB_CONFIG.apiKey === 'REMPLACE_MOI') {
-      showSetupScreen();
-      return;
-    }
+    if (FB_CONFIG.apiKey === 'REMPLACE_MOI') { showSetupScreen(); return; }
 
     firebase.initializeApp(FB_CONFIG);
     const db = firebase.database();
@@ -471,9 +365,7 @@
       currentOrders = Object.entries(val)
         .map(([fbId, o]) => ({ ...o, fbId }))
         .sort((a, b) => (a.ts || 0) - (b.ts || 0));
-      if (document.getElementById('kitchenPage').classList.contains('active')) {
-        renderKitchen();
-      }
+      if (document.getElementById('kitchenPage').classList.contains('active')) renderKitchen();
     });
 
     stockRef.on('value', snap => {
@@ -482,11 +374,7 @@
       renderSauces();
     });
 
-    // Correction mobile : quand on revient sur l'appli (BFCache iOS Safari)
-    window.addEventListener('pageshow', e => {
-      if (e.persisted) resetForm();
-    });
-
+    window.addEventListener('pageshow', e => { if (e.persisted) resetForm(); });
     renderSauces();
   }
 
@@ -494,15 +382,10 @@
     document.getElementById('orderForm').innerHTML = `
       <div class="setup-screen">
         <h2>⚙️ Configuration requise</h2>
-        <p style="color:var(--muted);margin-bottom:16px;line-height:1.6;">
-          Ouvre le fichier <code>kebab-party.html</code> et remplis le bloc <code>FB_CONFIG</code> avec les infos de ton projet Firebase :
-        </p>
         <ol>
           <li>Va sur <a href="https://console.firebase.google.com" target="_blank">console.firebase.google.com</a></li>
-          <li>Crée un projet → <strong>Realtime Database</strong> → Mode test</li>
-          <li>⚙️ Paramètres → Tes applis → <code>&lt;/&gt;</code> → Enregistre l'app</li>
-          <li>Copie <code>apiKey</code>, <code>authDomain</code>, <code>databaseURL</code>, <code>projectId</code></li>
-          <li>Colle les valeurs dans le bloc <code>FB_CONFIG</code> du fichier</li>
+          <li>Crée un projet → Realtime Database → Mode test</li>
+          <li>⚙️ → Tes applis → &lt;/&gt; → Copie la config dans FB_CONFIG</li>
         </ol>
       </div>`;
   }
@@ -513,17 +396,15 @@
     document.getElementById('kitchenPage').classList.add('active');
     renderKitchen();
   }
-
   function showClient() {
     document.getElementById('kitchenPage').classList.remove('active');
     document.getElementById('clientPage').classList.add('active');
   }
 
-  /* ── Form logic ── */
+  /* ── Form ── */
   function selectDish(type) {
     selectedDish = type;
     document.getElementById('dc_sandwich').classList.toggle('selected', type === 'sandwich');
-    document.getElementById('dc_assiette').classList.toggle('selected', type === 'assiette');
     document.getElementById('fritesSection').style.display = type === 'sandwich' ? 'block' : 'none';
     document.getElementById('dishCard').classList.remove('shake');
   }
@@ -542,14 +423,8 @@
   function renderSauces() {
     document.querySelectorAll('#saucesGrid .chip[data-sauce]').forEach(el => {
       const dispo = currentStock[el.dataset.sauce] !== false;
-      if (dispo) {
-        el.classList.remove('rupture');
-        el.onclick = () => toggleChip(el);
-      } else {
-        el.classList.remove('selected');
-        el.classList.add('rupture');
-        el.onclick = null;
-      }
+      if (dispo) { el.classList.remove('rupture'); el.onclick = () => toggleChip(el); }
+      else { el.classList.remove('selected'); el.classList.add('rupture'); el.onclick = null; }
     });
   }
 
@@ -561,62 +436,119 @@
     if (!name) {
       nameEl.classList.remove('shake'); void nameEl.offsetWidth;
       nameEl.classList.add('shake'); nameEl.focus();
-      setTimeout(() => nameEl.classList.remove('shake'), 500);
-      return;
+      setTimeout(() => nameEl.classList.remove('shake'), 500); return;
     }
-
     if (!selectedDish) {
       const dc = document.getElementById('dishCard');
-      dc.classList.remove('shake'); void dc.offsetWidth;
-      dc.classList.add('shake');
+      dc.classList.remove('shake'); void dc.offsetWidth; dc.classList.add('shake');
       setTimeout(() => dc.classList.remove('shake'), 500);
-      dc.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      return;
+      dc.scrollIntoView({ behavior: 'smooth', block: 'center' }); return;
     }
 
     const garnitures = [...document.querySelectorAll('#garnituresGrid .chip.selected')].map(el => el.dataset.garniture);
     const sauces     = [...document.querySelectorAll('#saucesGrid .chip.selected')].map(el => el.dataset.sauce);
     const boissons   = [...document.querySelectorAll('#boissonsGrid .chip.selected')].map(el => el.dataset.boisson);
-    const notes      = document.getElementById('clientNotes').value.trim();
 
-    ordersRef.push({
-      name,
-      ts:     Date.now(),
+    const ref = ordersRef.push({
+      name, ts: Date.now(),
       time:   new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
       dish:   selectedDish,
-      frites: selectedDish === 'sandwich' ? selectedFrites : null,
-      garnitures, sauces, boissons, notes
+      frites: selectedFrites,
+      status: 'pending',
+      garnitures, sauces, boissons
     });
 
-    document.getElementById('orderForm').style.display    = 'none';
-    document.getElementById('successScreen').style.display = 'block';
+    startTracking(ref.key, name, selectedDish, selectedFrites, garnitures, sauces, boissons);
   }
 
+  /* ── Tracking ── */
+  function startTracking(fbId, name, dish, frites, garnitures, sauces, boissons) {
+    // Détache l'ancien listener si besoin
+    if (trackingListener && trackingFbId) {
+      ordersRef.child(trackingFbId).off('value', trackingListener);
+    }
+    trackingFbId = fbId;
+
+    // Recap
+    document.getElementById('trackingName').textContent = name;
+    const fritesLabel = frites === 'dedans' ? 'frites dedans' : 'frites à part';
+    const sStr = sauces.length ? sauces.join(', ') : 'sans sauce';
+    const bStr = boissons.length ? ' · ' + boissons.join(', ') : '';
+    document.getElementById('trackingDetail').innerHTML =
+      `🥖 Kebab Sandwich — ${fritesLabel}<br>🥗 ${garnitures.join(', ') || 'sans garniture'} · 🥫 ${sStr}${bStr}`;
+
+    document.getElementById('orderForm').style.display    = 'none';
+    document.getElementById('trackingScreen').style.display = 'block';
+
+    updateTrackingUI('pending');
+
+    trackingListener = ordersRef.child(fbId).on('value', snap => {
+      const order = snap.val();
+      if (!order) {
+        // Commande supprimée = récupérée
+        updateTrackingUI('collected');
+        ordersRef.child(fbId).off('value', trackingListener);
+      } else {
+        updateTrackingUI(order.status || 'pending');
+      }
+    });
+  }
+
+  function updateTrackingUI(status) {
+    const steps = ['pending', 'preparing', 'ready'];
+    const stepEls = {
+      pending:   document.getElementById('step-pending'),
+      preparing: document.getElementById('step-preparing'),
+      ready:     document.getElementById('step-ready'),
+    };
+    const readyBanner = document.getElementById('readyBanner');
+    const stepsDiv    = document.getElementById('statusSteps');
+
+    if (status === 'collected') {
+      stepsDiv.style.display    = 'none';
+      readyBanner.style.display = 'none';
+      document.getElementById('trackingName').textContent += ' — Récupéré ✓';
+      return;
+    }
+
+    stepsDiv.style.display = 'flex';
+    const currentIdx = steps.indexOf(status);
+
+    steps.forEach((s, i) => {
+      const el = stepEls[s];
+      el.classList.remove('active', 'done');
+      if (i < currentIdx)  el.classList.add('done');
+      if (i === currentIdx) el.classList.add('active');
+    });
+
+    readyBanner.style.display = (status === 'ready') ? 'block' : 'none';
+  }
+
+  /* ── Reset ── */
   function resetForm() {
     document.getElementById('orderForm').style.display    = 'block';
-    document.getElementById('successScreen').style.display = 'none';
-    document.getElementById('clientName').value  = '';
-    document.getElementById('clientNotes').value = '';
+    document.getElementById('trackingScreen').style.display = 'none';
+    document.getElementById('clientName').value = '';
     selectedDish   = null;
     selectedFrites = 'dedans';
     document.getElementById('dc_sandwich').classList.remove('selected');
-    document.getElementById('dc_assiette').classList.remove('selected');
     document.getElementById('fritesSection').style.display = 'none';
     document.getElementById('fo_dedans').classList.add('selected');
     document.getElementById('fo_apart').classList.remove('selected');
     document.querySelectorAll('#garnituresGrid .chip').forEach(el => el.classList.add('selected'));
     document.querySelectorAll('#saucesGrid .chip').forEach(el => el.classList.remove('selected'));
     document.querySelectorAll('#boissonsGrid .chip').forEach(el => el.classList.remove('selected'));
+    trackingFbId = null;
   }
 
-  /* ── Kitchen render ── */
+  /* ── Kitchen ── */
   function renderKitchen() {
     document.getElementById('summaryCount').innerHTML =
       `${currentOrders.length} <span>commande${currentOrders.length > 1 ? 's' : ''}</span>`;
 
     document.getElementById('summaryPills').innerHTML = currentOrders.map(o => {
-      const label = o.dish === 'sandwich' ? '🥖 Sandwich' : '🍽️ Assiette';
-      return `<span class="summary-pill">${esc(o.name)} — ${label}</span>`;
+      const badge = o.status === 'ready' ? '✅' : o.status === 'preparing' ? '👨‍🍳' : '⏳';
+      return `<span class="summary-pill">${badge} ${esc(o.name)}</span>`;
     }).join('');
 
     document.getElementById('stockGrid').innerHTML = SAUCES.map(sauce => {
@@ -633,33 +565,43 @@
     }
 
     listEl.innerHTML = currentOrders.map((o, i) => {
-      const dishStr = o.dish === 'sandwich'
-        ? `🥖 Kebab Sandwich — frites ${o.frites === 'dedans' ? 'dedans 🌯' : 'à part 🍟'}`
-        : `🍽️ Kebab Assiette`;
-
-      const gStr = o.garnitures?.length ? o.garnitures.join(', ') : '<em>aucune garniture</em>';
+      const fritesLabel = o.frites === 'dedans' ? 'frites dedans 🌯' : 'frites à part 🍟';
+      const gStr = o.garnitures?.length ? o.garnitures.join(', ') : '<em>sans garniture</em>';
       const sStr = o.sauces?.length     ? o.sauces.join(', ')     : '<em>sans sauce</em>';
       const bStr = o.boissons?.length   ? o.boissons.join(', ')   : '<em>pas de boisson</em>';
-      const notesHtml = o.notes ? `<div class="order-notes">💬 ${esc(o.notes)}</div>` : '';
 
-      return `<div class="order-card">
+      const status  = o.status || 'pending';
+      const badgeCls  = { pending: 'badge-pending', preparing: 'badge-preparing', ready: 'badge-ready' }[status];
+      const badgeTxt  = { pending: '⏳ En attente', preparing: '👨‍🍳 En préparation', ready: '✅ Prêt' }[status];
+
+      // Boutons selon statut
+      let buttons = '';
+      if (status === 'pending') {
+        buttons = `<button class="action-btn btn-prepare" onclick="setStatus('${o.fbId}','preparing')">👨‍🍳 En prépa</button>`;
+      } else if (status === 'preparing') {
+        buttons = `<button class="action-btn btn-ready" onclick="setStatus('${o.fbId}','ready')">✅ Prêt</button>`;
+      } else if (status === 'ready') {
+        buttons = `<button class="action-btn btn-delete" onclick="deleteOrder('${o.fbId}')">🗑 Récupéré</button>`;
+      }
+
+      return `<div class="order-card status-${status}">
         <div class="order-num">${i + 1}</div>
         <div class="order-body">
           <div class="order-head">
             <span class="order-name">${esc(o.name)}</span>
             <span class="order-time">${o.time}</span>
           </div>
-          <div class="order-dish">${dishStr}</div>
-          <div class="order-details">
-            🥗 ${gStr}<br>
-            🥫 ${sStr}<br>
-            🥤 ${bStr}
-          </div>
-          ${notesHtml}
+          <div class="order-dish">🥖 Kebab Sandwich — ${fritesLabel}</div>
+          <div class="order-details">🥗 ${gStr}<br>🥫 ${sStr}<br>🥤 ${bStr}</div>
+          <span class="status-badge ${badgeCls}">${badgeTxt}</span>
         </div>
-        <button class="done-btn" onclick="deleteOrder('${o.fbId}')">✓ Fait</button>
+        <div class="order-actions">${buttons}</div>
       </div>`;
     }).join('');
+  }
+
+  function setStatus(fbId, status) {
+    ordersRef.child(fbId).update({ status });
   }
 
   function deleteOrder(fbId) {
@@ -671,9 +613,7 @@
   }
 
   function esc(s) {
-    return String(s)
-      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
-      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   }
 
   init();
